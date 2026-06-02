@@ -1,0 +1,73 @@
+<% layout("layouts/boilerplate") %>
+<section class="profile-hero">
+  <div class="container py-5">
+    <a class="small text-decoration-none" href="/students"><i class="bi bi-arrow-left me-1"></i>Back to students</a>
+    <div class="row align-items-end g-4 mt-1">
+      <div class="col-md">
+        <div class="d-flex align-items-center gap-3">
+          <div class="student-avatar summary-avatar"><%= student.name.charAt(0).toUpperCase() %></div>
+          <div>
+            <p class="eyebrow mb-1">Student profile</p>
+            <h1 class="fw-bold mb-1"><%= student.name %></h1>
+            <p class="text-secondary mb-0">Roommate since <%= new Date(student.createdAt).toLocaleDateString("en-IN") %></p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-auto">
+        <a class="btn btn-outline-primary" href="/students/<%= student._id %>/edit"><i class="bi bi-pencil me-2"></i>Edit Profile</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="panel h-100">
+        <p class="eyebrow">Student summary</p>
+        <div class="summary-stat">
+          <i class="bi bi-wallet2"></i>
+          <div><span>Total paid</span><strong>₹<%= totalSpent.toFixed(2) %></strong></div>
+        </div>
+        <div class="summary-stat">
+          <i class="bi bi-receipt"></i>
+          <div><span>Expense entries</span><strong><%= expenses.length %></strong></div>
+        </div>
+        <div class="summary-stat">
+          <i class="bi bi-telephone"></i>
+          <div><span>Mobile number</span><strong><%= student.mobile || "Not added" %></strong></div>
+        </div>
+        <div class="summary-stat">
+          <i class="bi bi-door-open"></i>
+          <div><span>Room number</span><strong><%= student.roomNo || "Not added" %></strong></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-8">
+      <div class="panel h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 fw-bold mb-0">Expense History</h2>
+          <a class="btn btn-sm btn-primary" href="/expenses/new"><i class="bi bi-plus-circle me-1"></i>Add Expense</a>
+        </div>
+        <% if (!expenses.length) { %>
+          <div class="empty-state">Is student ke expenses abhi add nahi hue. Dashboard se first entry record karo.</div>
+        <% } else { %>
+          <div class="row g-3">
+            <% expenses.forEach((expense) => { %>
+              <div class="col-md-6">
+                <article class="expense-mini-card h-100">
+                  <div class="d-flex justify-content-between gap-2">
+                    <strong class="expense-amount">₹<%= expense.amount.toFixed(2) %></strong>
+                    <span class="badge rounded-pill text-bg-light"><%= expense.category %></span>
+                  </div>
+                  <p class="mb-3"><%= expense.shortDescription %></p>
+                  <small class="text-secondary"><i class="bi bi-calendar3 me-1"></i><%= new Date(expense.expenseDate).toLocaleDateString("en-IN") %></small>
+                </article>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</section>

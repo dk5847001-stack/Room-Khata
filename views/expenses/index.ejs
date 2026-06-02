@@ -1,0 +1,76 @@
+<% layout("layouts/boilerplate") %>
+<section class="page-banner">
+  <div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div>
+        <p class="eyebrow mb-2">Shared room spending</p>
+        <h1 class="fw-bold mb-2">Expense Management</h1>
+        <p class="text-secondary mb-0">Search, filter aur manage karo room ka complete kharcha.</p>
+      </div>
+      <a class="btn btn-primary" href="/expenses/new"><i class="bi bi-plus-circle me-2"></i>Add Expense</a>
+    </div>
+  </div>
+</section>
+
+<section class="container py-4">
+  <form class="filter-panel mb-4" action="/expenses" method="GET">
+    <div class="row g-3">
+      <div class="col-lg-4">
+        <label class="form-label small fw-semibold" for="search">Search description</label>
+        <div class="input-group">
+          <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+          <input class="form-control" id="search" name="search" value="<%= filters.search %>" placeholder="Rice, rent, internet...">
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-2">
+        <label class="form-label small fw-semibold" for="student">Student</label>
+        <select class="form-select" id="student" name="student">
+          <option value="">All students</option>
+          <% students.forEach((student) => { %><option value="<%= student._id %>" <%= filters.student === student._id.toString() ? "selected" : "" %>><%= student.name %></option><% }) %>
+        </select>
+      </div>
+      <div class="col-sm-6 col-lg-2">
+        <label class="form-label small fw-semibold" for="category">Category</label>
+        <select class="form-select" id="category" name="category">
+          <option value="">All categories</option>
+          <% categories.forEach((category) => { %><option value="<%= category %>" <%= filters.category === category ? "selected" : "" %>><%= category %></option><% }) %>
+        </select>
+      </div>
+      <div class="col-sm-6 col-lg-2">
+        <label class="form-label small fw-semibold" for="month">Month</label>
+        <input class="form-control" id="month" name="month" type="month" value="<%= filters.month %>">
+      </div>
+      <div class="col-sm-6 col-lg-2 d-flex align-items-end gap-2">
+        <button class="btn btn-primary flex-grow-1"><i class="bi bi-funnel me-1"></i>Filter</button>
+        <a class="btn btn-light" href="/expenses" title="Clear filters"><i class="bi bi-x-lg"></i></a>
+      </div>
+    </div>
+  </form>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="text-secondary small mb-0"><strong><%= expenses.length %></strong> expense entr<%= expenses.length === 1 ? "y" : "ies" %> found</p>
+  </div>
+  <div class="row g-4">
+    <% if (!expenses.length) { %>
+      <div class="col-12"><div class="empty-state text-center py-5"><i class="bi bi-search fs-2 d-block mb-2"></i>Matching expense nahi mila. Filters clear karke retry karo.</div></div>
+    <% } %>
+    <% expenses.forEach((expense) => { %>
+      <div class="col-md-6 col-xl-4">
+        <article class="expense-card h-100">
+          <div class="d-flex align-items-start justify-content-between gap-2">
+            <strong class="expense-amount">₹<%= expense.amount.toFixed(2) %></strong>
+            <span class="badge rounded-pill category-badge"><%= expense.category %></span>
+          </div>
+          <p class="expense-description"><%= expense.shortDescription %></p>
+          <p class="expense-meta"><i class="bi bi-person"></i><%= expense.paidBy ? expense.paidBy.name : "Deleted student" %></p>
+          <p class="expense-meta"><i class="bi bi-calendar3"></i><%= new Date(expense.expenseDate).toLocaleDateString("en-IN") %></p>
+          <div class="d-flex flex-wrap gap-2 mt-4">
+            <a class="btn btn-sm btn-primary" href="/expenses/<%= expense._id %>"><i class="bi bi-eye me-1"></i>View</a>
+            <a class="btn btn-sm btn-outline-primary" href="/expenses/<%= expense._id %>/edit"><i class="bi bi-pencil me-1"></i>Edit</a>
+            <button class="btn btn-sm btn-outline-danger" type="button" data-delete-action="/expenses/<%= expense._id %>?_method=DELETE" data-bs-toggle="modal" data-bs-target="#deleteConfirmModal"><i class="bi bi-trash me-1"></i>Delete</button>
+          </div>
+        </article>
+      </div>
+    <% }) %>
+  </div>
+</section>

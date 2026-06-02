@@ -1,0 +1,19 @@
+<% layout("layouts/boilerplate") %>
+<section class="container py-5">
+  <a class="small text-decoration-none" href="/expenses"><i class="bi bi-arrow-left me-1"></i>Back to expenses</a>
+  <article class="expense-detail-card mx-auto mt-3">
+    <div class="expense-detail-top">
+      <span class="badge rounded-pill category-badge"><%= expense.category %></span>
+      <strong class="expense-detail-amount">₹<%= expense.amount.toFixed(2) %></strong>
+      <p class="mb-0"><%= expense.shortDescription %></p>
+    </div>
+    <div class="p-4">
+      <p class="expense-meta"><i class="bi bi-person"></i>Paid by <strong><%= expense.paidBy ? expense.paidBy.name : "Deleted student" %></strong></p>
+      <p class="expense-meta"><i class="bi bi-calendar3"></i>Expense date: <%= new Date(expense.expenseDate).toLocaleDateString("en-IN") %></p>
+      <div class="d-flex flex-wrap gap-2 mt-4">
+        <a class="btn btn-primary" href="/expenses/<%= expense._id %>/edit"><i class="bi bi-pencil me-2"></i>Edit Expense</a>
+        <button class="btn btn-outline-danger" type="button" data-delete-action="/expenses/<%= expense._id %>?_method=DELETE" data-bs-toggle="modal" data-bs-target="#deleteConfirmModal"><i class="bi bi-trash me-2"></i>Delete</button>
+      </div>
+    </div>
+  </article>
+</section>

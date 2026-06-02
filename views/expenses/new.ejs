@@ -1,0 +1,40 @@
+<% layout("layouts/boilerplate") %>
+<section class="container py-5">
+  <div class="form-card mx-auto">
+    <div class="form-card-header">
+      <span class="form-icon"><i class="bi bi-receipt-cutoff"></i></span>
+      <p class="eyebrow mt-3 mb-1">New transaction</p>
+      <h1 class="h3 fw-bold mb-2">Add Expense</h1>
+      <p class="text-secondary mb-0">Room expense ka amount, purpose aur payment details record karo.</p>
+    </div>
+    <% if (!students.length) { %>
+      <div class="alert alert-warning m-4 mb-0">Expense add karne se pehle <a href="/students/new">student add karo</a>.</div>
+    <% } %>
+    <form action="/expenses" method="POST" class="p-4 p-md-5 pt-md-4">
+      <label class="form-label fw-semibold" for="paidBy">Paid by student <span class="text-danger">*</span></label>
+      <select class="form-select mb-3" id="paidBy" name="paidBy" required <%= !students.length ? "disabled" : "" %>>
+        <option value="">Select student</option>
+        <% students.forEach((student) => { %><option value="<%= student._id %>"><%= student.name %></option><% }) %>
+      </select>
+
+      <label class="form-label fw-semibold" for="amount">Amount <span class="text-danger">*</span></label>
+      <input class="form-control mb-3" id="amount" name="amount" type="number" min="1" step="0.01" placeholder="Enter amount" required <%= !students.length ? "disabled" : "" %>>
+
+      <label class="form-label fw-semibold" for="shortDescription">Short description <span class="text-danger">*</span></label>
+      <input class="form-control mb-3" id="shortDescription" name="shortDescription" maxlength="120" placeholder="Example: Rice aur cooking oil kharida" required <%= !students.length ? "disabled" : "" %>>
+
+      <label class="form-label fw-semibold" for="category">Category <span class="text-danger">*</span></label>
+      <select class="form-select mb-3" id="category" name="category" required <%= !students.length ? "disabled" : "" %>>
+        <% categories.forEach((category) => { %><option value="<%= category %>"><%= category %></option><% }) %>
+      </select>
+
+      <label class="form-label fw-semibold" for="expenseDate">Expense date</label>
+      <input class="form-control mb-4" id="expenseDate" name="expenseDate" type="date" value="<%= new Date().toISOString().slice(0, 10) %>" <%= !students.length ? "disabled" : "" %>>
+
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary" <%= !students.length ? "disabled" : "" %>><i class="bi bi-check2-circle me-2"></i>Add Expense</button>
+        <a class="btn btn-light" href="/expenses">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>

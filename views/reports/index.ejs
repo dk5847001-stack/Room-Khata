@@ -1,0 +1,89 @@
+<% layout("layouts/boilerplate") %>
+<section class="page-banner">
+  <div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div>
+        <p class="eyebrow mb-2">Monthly room insights</p>
+        <h1 class="fw-bold mb-2">Monthly Reports</h1>
+        <p class="text-secondary mb-0">Har month ka total, equal share aur final settlement dekho.</p>
+      </div>
+      <% if (monthlyReports.length) { %>
+        <form action="/reports" method="GET">
+          <select class="form-select" name="month" onchange="this.form.submit()">
+            <% monthlyReports.forEach((item) => { %><option value="<%= item.month %>" <%= selectedMonth === item.month ? "selected" : "" %>><%= item.label %></option><% }) %>
+          </select>
+        </form>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<section class="container py-4">
+  <% if (!report) { %>
+    <div class="empty-state text-center py-5">
+      <i class="bi bi-bar-chart fs-2 d-block mb-2"></i>
+      Monthly report expenses add karne ke baad yahan dikhega.
+    </div>
+  <% } else { %>
+    <div class="row g-3 mb-4">
+      <div class="col-md-4"><div class="metric-card h-100"><span class="metric-icon purple"><i class="bi bi-wallet2"></i></span><p>Month Total</p><strong>₹<%= report.totalExpense.toFixed(2) %></strong></div></div>
+      <div class="col-md-4"><div class="metric-card h-100"><span class="metric-icon blue"><i class="bi bi-people"></i></span><p>Per Student Share</p><strong>₹<%= report.perStudentShare.toFixed(2) %></strong></div></div>
+      <div class="col-md-4"><div class="metric-card h-100"><span class="metric-icon green"><i class="bi bi-receipt"></i></span><p>Transactions</p><strong><%= report.totalTransactions %></strong></div></div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="panel h-100">
+          <p class="eyebrow mb-1"><%= report.label %></p>
+          <h2 class="h5 fw-bold mb-3">Student-wise Total</h2>
+          <div class="table-responsive">
+            <table class="table dashboard-table align-middle mb-0">
+              <thead><tr><th>Student</th><th>Paid</th><th>Share</th><th>Difference</th><th>Status</th></tr></thead>
+              <tbody>
+                <% report.studentStats.forEach((student) => { %>
+                  <tr>
+                    <td class="fw-semibold"><%= student.name %></td>
+                    <td>₹<%= student.totalPaid.toFixed(2) %></td>
+                    <td>₹<%= report.perStudentShare.toFixed(2) %></td>
+                    <td class="<%= student.balance > 0 ? 'text-success' : student.balance < 0 ? 'text-danger' : 'text-secondary' %> fw-semibold"><%= student.balance > 0 ? "+" : "" %>₹<%= student.balance.toFixed(2) %></td>
+                    <td><span class="badge rounded-pill <%= student.status === 'Should Receive' ? 'text-bg-success' : student.status === 'Needs to Pay' ? 'text-bg-warning' : 'text-bg-info' %>"><%= student.status %></span></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="settlement-panel h-100">
+          <p class="eyebrow mb-1">Monthly dues</p>
+          <h2 class="h5 fw-bold">Final Settlement</h2>
+          <% if (!report.settlements.length) { %>
+            <div class="settled-message"><i class="bi bi-check-circle-fill me-2"></i>Sabka monthly hisaab settled hai.</div>
+          <% } %>
+          <% report.settlements.forEach((settlement) => { %>
+            <div class="settlement-row">
+              <span class="settlement-arrow"><i class="bi bi-arrow-right"></i></span>
+              <p class="mb-0"><strong><%= settlement.from %></strong> should pay <strong>₹<%= settlement.amount.toFixed(2) %></strong> to <strong><%= settlement.to %></strong></p>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel mt-4">
+      <p class="eyebrow mb-1">Report archive</p>
+      <h2 class="h5 fw-bold mb-3">Month-wise Totals</h2>
+      <div class="row g-3">
+        <% monthlyReports.forEach((item) => { %>
+          <div class="col-sm-6 col-lg-4">
+            <a class="report-month-card <%= item.month === selectedMonth ? 'active' : '' %>" href="/reports?month=<%= item.month %>">
+              <span><%= item.label %></span>
+              <strong>₹<%= item.totalExpense.toFixed(2) %></strong>
+            </a>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  <% } %>
+</section>

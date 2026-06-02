@@ -1,0 +1,175 @@
+<% layout("layouts/boilerplate") %>
+<section class="dashboard-hero">
+  <div class="container py-4 py-md-5">
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
+      <div>
+        <p class="eyebrow mb-1">Live room comparison</p>
+        <h1 class="fw-bold mb-2">Expense Dashboard</h1>
+        <p class="text-secondary mb-0">Sabka kharcha compare karo aur final hisaab instantly dekho.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-primary" href="/students/new"><i class="bi bi-person-plus me-2"></i>Add Student</a>
+        <a class="btn btn-primary" href="/expenses/new"><i class="bi bi-plus-circle me-2"></i>Add Expense</a>
+        <a class="btn btn-dark" href="/expenses"><i class="bi bi-receipt me-2"></i>View All Expenses</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-4">
+  <% if (!studentStats.length) { %>
+    <div class="empty-state text-center py-5 mb-4">
+      <i class="bi bi-people fs-2 d-block mb-2"></i>
+      Abhi koi student add nahi hua. Comparison start karne ke liye roommates add karo.
+    </div>
+  <% } %>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+      <article class="metric-card h-100">
+        <span class="metric-icon purple"><i class="bi bi-wallet2"></i></span>
+        <p>Total Kharcha</p>
+        <strong>₹<%= totalExpense.toFixed(2) %></strong>
+      </article>
+    </div>
+    <div class="col-6 col-xl-3">
+      <article class="metric-card h-100">
+        <span class="metric-icon blue"><i class="bi bi-people"></i></span>
+        <p>Per Student Share</p>
+        <strong>₹<%= perStudentShare.toFixed(2) %></strong>
+      </article>
+    </div>
+    <div class="col-6 col-xl-3">
+      <article class="metric-card h-100">
+        <span class="metric-icon green"><i class="bi bi-arrow-up-circle"></i></span>
+        <p>Kisne Jyada Diya</p>
+        <strong class="metric-name"><%= highestPaid ? highestPaid.name : "No student" %></strong>
+        <small>₹<%= highestPaid ? highestPaid.totalPaid.toFixed(2) : "0.00" %></small>
+      </article>
+    </div>
+    <div class="col-6 col-xl-3">
+      <article class="metric-card h-100">
+        <span class="metric-icon yellow"><i class="bi bi-arrow-down-circle"></i></span>
+        <p>Kisne Kam Diya</p>
+        <strong class="metric-name"><%= lowestPaid ? lowestPaid.name : "No student" %></strong>
+        <small>₹<%= lowestPaid ? lowestPaid.totalPaid.toFixed(2) : "0.00" %></small>
+      </article>
+    </div>
+    <div class="col-12">
+      <article class="transaction-strip">
+        <span><i class="bi bi-receipt me-2"></i>Total Transactions</span>
+        <strong><%= totalTransactions %></strong>
+      </article>
+    </div>
+  </div>
+
+  <div class="panel mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <p class="eyebrow mb-1">Equal split comparison</p>
+        <h2 class="h5 fw-bold mb-0">Student Comparison</h2>
+      </div>
+      <span class="badge rounded-pill text-bg-light"><%= studentStats.length %> roommate<%= studentStats.length === 1 ? "" : "s" %></span>
+    </div>
+    <% if (!studentStats.length) { %>
+      <div class="empty-state">Student comparison students add karne ke baad yahan dikhega.</div>
+    <% } else { %>
+      <div class="table-responsive">
+        <table class="table dashboard-table align-middle mb-0">
+          <thead><tr><th>Student Name</th><th>Total Paid</th><th>Equal Share</th><th>Difference</th><th>Status</th></tr></thead>
+          <tbody>
+            <% studentStats.forEach((student) => { %>
+              <tr>
+                <td><a class="fw-semibold text-decoration-none" href="/students/<%= student._id %>"><%= student.name %></a></td>
+                <td>₹<%= student.totalPaid.toFixed(2) %></td>
+                <td>₹<%= perStudentShare.toFixed(2) %></td>
+                <td class="<%= student.balance > 0 ? 'text-success' : student.balance < 0 ? 'text-danger' : 'text-secondary' %> fw-semibold">
+                  <%= student.balance > 0 ? "+" : "" %>₹<%= student.balance.toFixed(2) %>
+                </td>
+                <td>
+                  <% if (student.status === "Should Receive") { %>
+                    <span class="badge rounded-pill text-bg-success">Should Receive</span>
+                  <% } else if (student.status === "Needs to Pay") { %>
+                    <span class="badge rounded-pill text-bg-warning">Needs to Pay</span>
+                  <% } else { %>
+                    <span class="badge rounded-pill text-bg-info">Settled</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="settlement-panel h-100">
+        <p class="eyebrow mb-1">Clear room dues</p>
+        <h2 class="h5 fw-bold">Final Settlement</h2>
+        <% if (!studentStats.length) { %>
+          <div class="empty-state">Pehle students add karo, phir settlement suggestion generate hoga.</div>
+        <% } else if (!expenses.length) { %>
+          <div class="empty-state">Abhi koi expense nahi hai. Sabka balance settled hai.</div>
+        <% } else if (!settlements.length) { %>
+          <div class="settled-message"><i class="bi bi-check-circle-fill me-2"></i>Great! Sabka hisaab settled hai.</div>
+        <% } else { %>
+          <% settlements.forEach((settlement) => { %>
+            <div class="settlement-row">
+              <span class="settlement-arrow"><i class="bi bi-arrow-right"></i></span>
+              <p class="mb-0"><strong><%= settlement.from %></strong> should pay <strong>₹<%= settlement.amount.toFixed(2) %></strong> to <strong><%= settlement.to %></strong></p>
+            </div>
+          <% }) %>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="panel h-100">
+        <p class="eyebrow mb-1">Spending breakdown</p>
+        <h2 class="h5 fw-bold mb-3">Category-wise Summary</h2>
+        <% if (!categorySummary.length) { %>
+          <div class="empty-state">Categories ka summary expenses add karne ke baad dikhega.</div>
+        <% } else { %>
+          <% categorySummary.forEach((item) => { %>
+            <div class="category-row">
+              <span><i class="bi bi-tag me-2"></i><%= item.category %></span>
+              <strong>₹<%= item.total.toFixed(2) %></strong>
+            </div>
+          <% }) %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel mt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <p class="eyebrow mb-1">Latest room activity</p>
+        <h2 class="h5 fw-bold mb-0">Recent Expenses</h2>
+      </div>
+      <a class="btn btn-sm btn-outline-primary" href="/expenses">View All Expenses</a>
+    </div>
+    <% if (!expenses.length) { %>
+      <div class="empty-state">Abhi tak koi expense record nahi hua. First expense add karo.</div>
+    <% } else { %>
+      <div class="table-responsive">
+        <table class="table dashboard-table align-middle mb-0">
+          <thead><tr><th>Student</th><th>Description</th><th>Category</th><th>Amount</th><th>Date</th></tr></thead>
+          <tbody>
+            <% expenses.slice(0, 5).forEach((expense) => { %>
+              <tr>
+                <td class="fw-semibold"><%= expense.paidBy ? expense.paidBy.name : "Deleted student" %></td>
+                <td><%= expense.shortDescription %></td>
+                <td><span class="badge rounded-pill category-badge"><%= expense.category %></span></td>
+                <td class="fw-semibold">₹<%= expense.amount.toFixed(2) %></td>
+                <td><%= new Date(expense.expenseDate).toLocaleDateString("en-IN") %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</section>
